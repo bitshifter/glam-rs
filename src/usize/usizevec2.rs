@@ -183,7 +183,7 @@ impl USizeVec2 {
     /// Computes the dot product of `self` and `rhs`.
     #[inline]
     #[must_use]
-    pub fn dot(self, rhs: Self) -> usize {
+    pub const fn dot(self, rhs: Self) -> usize {
         (self.x * rhs.x) + (self.y * rhs.y)
     }
 
@@ -199,7 +199,7 @@ impl USizeVec2 {
     /// In other words this computes `[min(x, rhs.x), min(self.y, rhs.y), ..]`.
     #[inline]
     #[must_use]
-    pub fn min(self, rhs: Self) -> Self {
+    pub const fn min(self, rhs: Self) -> Self {
         Self::new(
             if self.x < rhs.x { self.x } else { rhs.x },
             if self.y < rhs.y { self.y } else { rhs.y },
@@ -211,7 +211,7 @@ impl USizeVec2 {
     /// In other words this computes `[max(self.x, rhs.x), max(self.y, rhs.y), ..]`.
     #[inline]
     #[must_use]
-    pub fn max(self, rhs: Self) -> Self {
+    pub const fn max(self, rhs: Self) -> Self {
         Self::new(
             if self.x > rhs.x { self.x } else { rhs.x },
             if self.y > rhs.y { self.y } else { rhs.y },
@@ -357,7 +357,7 @@ impl USizeVec2 {
     #[doc(alias = "magnitude2")]
     #[inline]
     #[must_use]
-    pub fn length_squared(self) -> usize {
+    pub const fn length_squared(self) -> usize {
         self.dot(self)
     }
 
@@ -403,7 +403,7 @@ impl USizeVec2 {
     /// Casts all elements of `self` to `f32`.
     #[inline]
     #[must_use]
-    pub fn as_vec2(self) -> crate::Vec2 {
+    pub const fn as_vec2(self) -> crate::Vec2 {
         crate::Vec2::new(self.x as f32, self.y as f32)
     }
 
@@ -411,7 +411,7 @@ impl USizeVec2 {
     #[cfg(feature = "f64")]
     #[inline]
     #[must_use]
-    pub fn as_dvec2(self) -> crate::DVec2 {
+    pub const fn as_dvec2(self) -> crate::DVec2 {
         crate::DVec2::new(self.x as f64, self.y as f64)
     }
 
@@ -419,7 +419,7 @@ impl USizeVec2 {
     #[cfg(feature = "i8")]
     #[inline]
     #[must_use]
-    pub fn as_i8vec2(self) -> crate::I8Vec2 {
+    pub const fn as_i8vec2(self) -> crate::I8Vec2 {
         crate::I8Vec2::new(self.x as i8, self.y as i8)
     }
 
@@ -427,7 +427,7 @@ impl USizeVec2 {
     #[cfg(feature = "u8")]
     #[inline]
     #[must_use]
-    pub fn as_u8vec2(self) -> crate::U8Vec2 {
+    pub const fn as_u8vec2(self) -> crate::U8Vec2 {
         crate::U8Vec2::new(self.x as u8, self.y as u8)
     }
 
@@ -435,7 +435,7 @@ impl USizeVec2 {
     #[cfg(feature = "i16")]
     #[inline]
     #[must_use]
-    pub fn as_i16vec2(self) -> crate::I16Vec2 {
+    pub const fn as_i16vec2(self) -> crate::I16Vec2 {
         crate::I16Vec2::new(self.x as i16, self.y as i16)
     }
 
@@ -443,7 +443,7 @@ impl USizeVec2 {
     #[cfg(feature = "u16")]
     #[inline]
     #[must_use]
-    pub fn as_u16vec2(self) -> crate::U16Vec2 {
+    pub const fn as_u16vec2(self) -> crate::U16Vec2 {
         crate::U16Vec2::new(self.x as u16, self.y as u16)
     }
 
@@ -451,7 +451,7 @@ impl USizeVec2 {
     #[cfg(feature = "i32")]
     #[inline]
     #[must_use]
-    pub fn as_ivec2(self) -> crate::IVec2 {
+    pub const fn as_ivec2(self) -> crate::IVec2 {
         crate::IVec2::new(self.x as i32, self.y as i32)
     }
 
@@ -459,7 +459,7 @@ impl USizeVec2 {
     #[cfg(feature = "u32")]
     #[inline]
     #[must_use]
-    pub fn as_uvec2(self) -> crate::UVec2 {
+    pub const fn as_uvec2(self) -> crate::UVec2 {
         crate::UVec2::new(self.x as u32, self.y as u32)
     }
 
@@ -467,7 +467,7 @@ impl USizeVec2 {
     #[cfg(feature = "i64")]
     #[inline]
     #[must_use]
-    pub fn as_i64vec2(self) -> crate::I64Vec2 {
+    pub const fn as_i64vec2(self) -> crate::I64Vec2 {
         crate::I64Vec2::new(self.x as i64, self.y as i64)
     }
 
@@ -475,7 +475,7 @@ impl USizeVec2 {
     #[cfg(feature = "u64")]
     #[inline]
     #[must_use]
-    pub fn as_u64vec2(self) -> crate::U64Vec2 {
+    pub const fn as_u64vec2(self) -> crate::U64Vec2 {
         crate::U64Vec2::new(self.x as u64, self.y as u64)
     }
 
@@ -483,7 +483,7 @@ impl USizeVec2 {
     #[cfg(feature = "isize")]
     #[inline]
     #[must_use]
-    pub fn as_isizevec2(self) -> crate::ISizeVec2 {
+    pub const fn as_isizevec2(self) -> crate::ISizeVec2 {
         crate::ISizeVec2::new(self.x as isize, self.y as isize)
     }
 
