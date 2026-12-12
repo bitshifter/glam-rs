@@ -236,7 +236,7 @@ performance.
 * Aiming for 100% test [coverage]
 * Common functionality is benchmarked using [Criterion.rs] and [Gungraun]
 
-[Rust API Guidelines]: https://rust-lang-nursery.github.io/api-guidelines/
+[Rust API Guidelines]: https://rust-lang.github.io/api-guidelines/
 [coverage]: https://coveralls.io/github/bitshifter/glam-rs?branch=main
 [Criterion.rs]: https://criterion-rs.github.io/book/index.html
 [Gungraun]: https://gungraun.github.io/gungraun/
