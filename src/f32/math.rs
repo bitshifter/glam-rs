@@ -3,9 +3,12 @@
 fn acos_approx_f32(v: f32) -> f32 {
     // Based on https://github.com/microsoft/DirectXMath `XMScalarAcos`
     // Clamp input to [-1,1].
-    let v = v.clamp(-1.0, 1.0);
     let nonnegative = v >= 0.0;
-    let x = v.abs();
+    let mut x = v.abs();
+    // Explicit comparison (not f32::min) preserves NaN while clamping |v| to 1.0.
+    if x > 1.0 {
+        x = 1.0;
+    }
     let omx = 1.0 - x;
     let root = sqrt(omx);
 
