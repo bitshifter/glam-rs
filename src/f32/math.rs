@@ -3,12 +3,10 @@
 fn acos_approx_f32(v: f32) -> f32 {
     // Based on https://github.com/microsoft/DirectXMath `XMScalarAcos`
     // Clamp input to [-1,1].
+    let v = v.clamp(-1.0, 1.0);
     let nonnegative = v >= 0.0;
     let x = v.abs();
-    let mut omx = 1.0 - x;
-    if omx < 0.0 {
-        omx = 0.0;
-    }
+    let omx = 1.0 - x;
     let root = sqrt(omx);
 
     // 7-degree minimax approximation
@@ -321,3 +319,30 @@ pub(crate) use std_math::*;
     not(feature = "nostd-libm")
 ))]
 pub(crate) use no_backend_math::*;
+
+#[cfg(all(test, any(feature = "std", feature = "libm", feature = "nostd-libm")))]
+mod tests {
+    use super::acos_approx_f32;
+
+    #[test]
+    fn test_acos_approx_f32_out_of_range_and_specials() {
+        // Inputs at and above the former P_7 overflow threshold (829_199.75f = 0x494a70fc)
+        assert_eq!(acos_approx_f32(1.0), 0.0);
+        assert_eq!(acos_approx_f32(10.0), 0.0);
+        assert_eq!(acos_approx_f32(829_199.75), 0.0);
+        assert_eq!(acos_approx_f32(f32::MAX), 0.0);
+        assert_eq!(acos_approx_f32(f32::INFINITY), 0.0);
+
+        assert_eq!(acos_approx_f32(-1.0), core::f32::consts::PI);
+        assert_eq!(acos_approx_f32(-10.0), core::f32::consts::PI);
+        assert_eq!(acos_approx_f32(-829_199.75), core::f32::consts::PI);
+        assert_eq!(acos_approx_f32(f32::MIN), core::f32::consts::PI);
+        assert_eq!(acos_approx_f32(f32::NEG_INFINITY), core::f32::consts::PI);
+
+        // Positive zero for out-of-range positive inputs and NaN propagation
+        assert!(acos_approx_f32(10.0).is_sign_positive());
+        assert!(acos_approx_f32(f32::NAN).is_nan());
+        assert!((acos_approx_f32(-0.0) - core::f32::consts::FRAC_PI_2).abs() < 1e-6);
+        assert!((acos_approx_f32(0.5) - core::f32::consts::FRAC_PI_3).abs() < 3e-7);
+    }
+}
