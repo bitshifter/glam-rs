@@ -1081,9 +1081,7 @@ impl DVec2 {
     pub fn angle_to(self, rhs: Self) -> f64 {
         glam_assert!(self.is_non_zero());
         glam_assert!(rhs.is_non_zero());
-        let angle = math::acos_approx(
-            self.dot(rhs) / math::sqrt(self.length_squared() * rhs.length_squared()),
-        );
+        let angle = math::acos_approx(self.dot(rhs) / (self.length() * rhs.length()));
 
         angle * self.perp_dot(rhs).signum()
     }

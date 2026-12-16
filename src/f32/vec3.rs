@@ -1177,10 +1177,7 @@ impl Vec3 {
     pub fn angle_between(self, rhs: Self) -> f32 {
         glam_assert!(self.is_non_zero());
         glam_assert!(rhs.is_non_zero());
-        math::acos_approx(
-            self.dot(rhs)
-                .div(math::sqrt(self.length_squared().mul(rhs.length_squared()))),
-        )
+        math::acos_approx(self.dot(rhs) / (self.length() * rhs.length()))
     }
 
     /// Returns the signed angle (in radians) from `self` to `rhs` around `axis`
