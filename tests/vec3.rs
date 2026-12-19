@@ -1947,6 +1947,35 @@ macro_rules! impl_vec3_float_tests {
             let angle = $vec3::new(-1.0, 0.0, -1.0).angle_between($vec3::new(1.0, -1.0, 0.0));
             assert_approx_eq!(2.0 * core::$t::consts::FRAC_PI_3, angle, 1e-6);
 
+            // Vectors whose individual lengths squared are in normal range even when
+            // |a|^2 * |b|^2 would underflow or overflow (plus a mixed-scale sanity check).
+            let tiny = $t::MIN_POSITIVE.sqrt() * 16.0;
+            let large = $t::MAX.sqrt() / 16.0;
+            for scale in [tiny, 1e-12, large] {
+                let x = $vec3::new(scale, 0.0, 0.0);
+                let y = $vec3::new(0.0, scale, 0.0);
+                let diag = $vec3::new(scale, scale, 0.0);
+                assert_approx_eq!(0.0, x.angle_between(x), 1e-3);
+                assert_approx_eq!(core::$t::consts::FRAC_PI_4, x.angle_between(diag), 1e-6);
+                assert_approx_eq!(
+                    core::$t::consts::FRAC_PI_3,
+                    $vec3::new(scale, 0.0, scale).angle_between($vec3::new(scale, scale, 0.0)),
+                    1e-6
+                );
+                assert_approx_eq!(core::$t::consts::FRAC_PI_2, x.angle_between(y), 1e-6);
+                assert_approx_eq!(
+                    2.0 * core::$t::consts::FRAC_PI_3,
+                    $vec3::new(-scale, 0.0, -scale).angle_between($vec3::new(scale, -scale, 0.0)),
+                    1e-6
+                );
+                assert_approx_eq!(core::$t::consts::PI, x.angle_between(-x), 1e-3);
+            }
+            assert_approx_eq!(
+                core::$t::consts::FRAC_PI_4,
+                $vec3::new(tiny, 0.0, 0.0).angle_between($vec3::new(large, large, 0.0)),
+                1e-6
+            );
+
             should_glam_assert!({ $vec3::ZERO.angle_between($vec3::X) });
             should_glam_assert!({ $vec3::X.angle_between($vec3::ZERO) });
         });

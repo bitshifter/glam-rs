@@ -1615,6 +1615,27 @@ macro_rules! impl_vec2_float_tests {
             // destination vector
             assert_approx_eq!($vec2::X.rotate_angle($vec2::X.angle_to($vec2::Y)), $vec2::Y);
 
+            // Vectors whose individual lengths squared are in normal range even when
+            // |a|^2 * |b|^2 would underflow or overflow (plus a mixed-scale sanity check).
+            let tiny = $t::MIN_POSITIVE.sqrt() * 16.0;
+            let large = $t::MAX.sqrt() / 16.0;
+            for scale in [tiny, 1e-12, large] {
+                let x = $vec2::new(scale, 0.0);
+                let y = $vec2::new(0.0, scale);
+                let diag = $vec2::new(scale, scale);
+                assert_approx_eq!(0.0, x.angle_to(x), 1e-3);
+                assert_approx_eq!(core::$t::consts::FRAC_PI_4, x.angle_to(diag), 1e-6);
+                assert_approx_eq!(-core::$t::consts::FRAC_PI_4, diag.angle_to(x), 1e-6);
+                assert_approx_eq!(core::$t::consts::FRAC_PI_2, x.angle_to(y), 1e-6);
+                assert_approx_eq!(-core::$t::consts::FRAC_PI_2, y.angle_to(x), 1e-6);
+                assert_approx_eq!(core::$t::consts::PI, x.angle_to(-x).abs(), 1e-3);
+            }
+            assert_approx_eq!(
+                core::$t::consts::FRAC_PI_4,
+                $vec2::new(tiny, 0.0).angle_to($vec2::new(large, large)),
+                1e-6
+            );
+
             should_glam_assert!({ $vec2::ZERO.angle_to($vec2::X) });
             should_glam_assert!({ $vec2::X.angle_to($vec2::ZERO) });
         });
