@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.34.4](https://github.com/bitshifter/glam-rs/compare/0.34.3...0.34.4) - 2026-12-19
+
+### Fixed
+
+- *(vec)* avoid underflow and overflow in angle_between and angle_to ([#928](https://github.com/bitshifter/glam-rs/pull/928))
+- *(f32)* clamp input in acos_approx to [-1.0, 1.0] to prevent NaN overflow ([#926](https://github.com/bitshifter/glam-rs/pull/926))
+
 ## [0.34.3](https://github.com/bitshifter/glam-rs/compare/0.34.2...0.34.3) - 2026-11-07
 
 ### Added
