@@ -6,17 +6,11 @@ name: Update bench baselines
 #
 # Triggers:
 # - workflow_dispatch: manual run on main.
-# - pull_request_target (closed): merged PR labeled `bench-update`. Used
-#   instead of `pull_request` so the baselines push secret works for fork
-#   PRs. Only the merged commit (merge_commit_sha, already on main) is ever
-#   checked out, never the PR head, so it has the same trust level as a manual
-#   run on main. Only maintainers can apply the label, so PR authors can't
-#   trigger this.
+#
+# Manual only so fork PRs can't trigger a run that pushes with the baselines
+# secret.
 on:
   workflow_dispatch:
-  pull_request_target:
-    branches: [main]
-    types: [closed]
 
 concurrency:
   group: ${{ github.workflow }}
@@ -32,14 +26,8 @@ permissions:
 jobs:
   save:
     name: save (${{ matrix.os }})
-    # Only save from main's code: a manual dispatch on main, or a merged PR
-    # labeled `bench-update` (base main; the checked-out merge_commit_sha is
-    # then on main).
-    if: |
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'pull_request_target' && github.event.action == 'closed' &&
-       github.event.pull_request.merged && github.event.pull_request.base.ref == 'main' &&
-       contains(github.event.pull_request.labels.*.name, 'bench-update'))
+    # Only save from main's code.
+    if: github.ref == 'refs/heads/main'
     strategy:
       fail-fast: false
       matrix:
@@ -53,9 +41,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: true
-          # workflow_dispatch: HEAD of main; pull_request_target: the merged
-          # commit on main. Never the PR head (github.sha on PR events).
-          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          # HEAD of main (the only branch dispatch is allowed on).
+          ref: ${{ github.sha }}
       - uses: actions/checkout@v7
         with:
           repository: bitshifter/glam-bench-baselines
@@ -123,5 +110,5 @@ jobs:
             echo "no baseline changes"
             exit 0
           fi
-          git commit -m "chore: update bench baselines from glam-rs@${{ github.event.pull_request.merge_commit_sha || github.sha }}"
+          git commit -m "chore: update bench baselines from glam-rs@${{ github.sha }}"
           git push

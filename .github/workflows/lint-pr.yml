@@ -10,7 +10,7 @@ name: Lint PR
 # squashing. Dependabot PRs (labelled `dependencies`) and release-plz PRs
 # (labelled `release`) are exempt, as are draft PRs.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, ready_for_review]
 
 permissions:
