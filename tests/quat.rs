@@ -655,6 +655,22 @@ macro_rules! impl_quat_tests {
             assert!(!$quat::from_xyzw(0.0, 0.0, 0.0, $t::NAN).is_finite());
         });
 
+        glam_test!(test_rotation_arc_exact_opposites, {
+            // Rounding can put the dot product just outside the half-turn branch.
+            let eps = 2.0 * $t::EPSILON.sqrt();
+            for v in [$vec3::new(1.0, 5.0, 7.0), $vec3::new(1.0, 3.0, 3.0)] {
+                let v = v.normalize();
+                let q = $quat::from_rotation_arc(v, -v);
+                assert!((q * v + v).length() < eps);
+            }
+            for v in [$vec2::new(3.0, 60.0), $vec2::new(21.0, 24.0)] {
+                let v = v.normalize();
+                let q = $quat::from_rotation_arc_2d(v, -v);
+                let v = v.extend(0.0);
+                assert!((q * v + v).length() < eps);
+            }
+        });
+
         glam_test!(test_rotation_arc, {
             let eps = 2.0 * $t::EPSILON.sqrt();
 
