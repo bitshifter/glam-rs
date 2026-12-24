@@ -347,7 +347,7 @@ impl Quat {
         if dot > ONE_MINUS_EPS {
             // 0° singularity: from ≈ to
             Self::IDENTITY
-        } else if dot < -ONE_MINUS_EPS {
+        } else if dot < -ONE_MINUS_EPS || from == -to {
             // 180° singularity: from ≈ -to
             use core::f32::consts::PI; // half a turn = 𝛕/2 = 180°
             Self::from_axis_angle(from.any_orthonormal_vector(), PI)
@@ -405,7 +405,7 @@ impl Quat {
         if dot > ONE_MINUS_EPSILON {
             // 0° singularity: from ≈ to
             Self::IDENTITY
-        } else if dot < -ONE_MINUS_EPSILON {
+        } else if dot < -ONE_MINUS_EPSILON || from == -to {
             // 180° singularity: from ≈ -to
             const COS_FRAC_PI_2: f32 = 0.0;
             const SIN_FRAC_PI_2: f32 = 1.0;
