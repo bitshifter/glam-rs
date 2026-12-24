@@ -161,8 +161,28 @@ fn vec2() -> Vec2 {
 }
 
 #[inline]
+fn vec2_normalized() -> Vec2 {
+    black_box(Vec2::new(1.0, 2.0).normalize())
+}
+
+#[inline]
+fn vec2_normalized_2() -> Vec2 {
+    black_box(Vec2::new(-2.0, 3.0).normalize())
+}
+
+#[inline]
 fn vec3() -> Vec3 {
     black_box(Vec3::new(1.0, 2.0, 3.0))
+}
+
+#[inline]
+fn vec3_normalized() -> Vec3 {
+    black_box(Vec3::new(1.0, 2.0, 3.0).normalize())
+}
+
+#[inline]
+fn vec3_normalized_2() -> Vec3 {
+    black_box(Vec3::new(-2.0, 1.0, 4.0).normalize())
 }
 
 #[inline]
@@ -470,6 +490,18 @@ fn quat_from_euler(order: EulerRot, a: f32, b: f32, c: f32) -> Quat {
 }
 
 #[library_benchmark]
+#[bench::args(vec3_normalized(), vec3_normalized_2())]
+fn quat_from_rotation_arc(from: Vec3, to: Vec3) -> Quat {
+    black_box(Quat::from_rotation_arc(from, to))
+}
+
+#[library_benchmark]
+#[bench::args(vec2_normalized(), vec2_normalized_2())]
+fn quat_from_rotation_arc_2d(from: Vec2, to: Vec2) -> Quat {
+    black_box(Quat::from_rotation_arc_2d(from, to))
+}
+
+#[library_benchmark]
 #[bench::args(quat_rot_x_240())]
 fn quat_inverse(q: Quat) -> Quat {
     black_box(q.inverse())
@@ -753,6 +785,8 @@ library_benchmark_group!(
         quat_dot,
         quat_from_axis_angle,
         quat_from_euler,
+        quat_from_rotation_arc,
+        quat_from_rotation_arc_2d,
         quat_inverse,
         quat_is_near_identity,
         quat_lerp,
