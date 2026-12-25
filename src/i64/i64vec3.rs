@@ -224,7 +224,7 @@ impl I64Vec3 {
     /// Computes the dot product of `self` and `rhs`.
     #[inline]
     #[must_use]
-    pub fn dot(self, rhs: Self) -> i64 {
+    pub const fn dot(self, rhs: Self) -> i64 {
         (self.x * rhs.x) + (self.y * rhs.y) + (self.z * rhs.z)
     }
 
@@ -251,7 +251,7 @@ impl I64Vec3 {
     /// In other words this computes `[min(x, rhs.x), min(self.y, rhs.y), ..]`.
     #[inline]
     #[must_use]
-    pub fn min(self, rhs: Self) -> Self {
+    pub const fn min(self, rhs: Self) -> Self {
         Self::new(
             if self.x < rhs.x { self.x } else { rhs.x },
             if self.y < rhs.y { self.y } else { rhs.y },
@@ -264,7 +264,7 @@ impl I64Vec3 {
     /// In other words this computes `[max(self.x, rhs.x), max(self.y, rhs.y), ..]`.
     #[inline]
     #[must_use]
-    pub fn max(self, rhs: Self) -> Self {
+    pub const fn max(self, rhs: Self) -> Self {
         Self::new(
             if self.x > rhs.x { self.x } else { rhs.x },
             if self.y > rhs.y { self.y } else { rhs.y },
@@ -476,7 +476,7 @@ impl I64Vec3 {
     #[doc(alias = "magnitude2")]
     #[inline]
     #[must_use]
-    pub fn length_squared(self) -> i64 {
+    pub const fn length_squared(self) -> i64 {
         self.dot(self)
     }
 
@@ -564,14 +564,14 @@ impl I64Vec3 {
     /// Casts all elements of `self` to `f32`.
     #[inline]
     #[must_use]
-    pub fn as_vec3(self) -> crate::Vec3 {
+    pub const fn as_vec3(self) -> crate::Vec3 {
         crate::Vec3::new(self.x as f32, self.y as f32, self.z as f32)
     }
 
     /// Casts all elements of `self` to `f32`.
     #[inline]
     #[must_use]
-    pub fn as_vec3a(self) -> crate::Vec3A {
+    pub const fn as_vec3a(self) -> crate::Vec3A {
         crate::Vec3A::new(self.x as f32, self.y as f32, self.z as f32)
     }
 
@@ -579,7 +579,7 @@ impl I64Vec3 {
     #[cfg(feature = "f64")]
     #[inline]
     #[must_use]
-    pub fn as_dvec3(self) -> crate::DVec3 {
+    pub const fn as_dvec3(self) -> crate::DVec3 {
         crate::DVec3::new(self.x as f64, self.y as f64, self.z as f64)
     }
 
@@ -587,7 +587,7 @@ impl I64Vec3 {
     #[cfg(feature = "i8")]
     #[inline]
     #[must_use]
-    pub fn as_i8vec3(self) -> crate::I8Vec3 {
+    pub const fn as_i8vec3(self) -> crate::I8Vec3 {
         crate::I8Vec3::new(self.x as i8, self.y as i8, self.z as i8)
     }
 
@@ -595,7 +595,7 @@ impl I64Vec3 {
     #[cfg(feature = "u8")]
     #[inline]
     #[must_use]
-    pub fn as_u8vec3(self) -> crate::U8Vec3 {
+    pub const fn as_u8vec3(self) -> crate::U8Vec3 {
         crate::U8Vec3::new(self.x as u8, self.y as u8, self.z as u8)
     }
 
@@ -603,7 +603,7 @@ impl I64Vec3 {
     #[cfg(feature = "i16")]
     #[inline]
     #[must_use]
-    pub fn as_i16vec3(self) -> crate::I16Vec3 {
+    pub const fn as_i16vec3(self) -> crate::I16Vec3 {
         crate::I16Vec3::new(self.x as i16, self.y as i16, self.z as i16)
     }
 
@@ -611,7 +611,7 @@ impl I64Vec3 {
     #[cfg(feature = "u16")]
     #[inline]
     #[must_use]
-    pub fn as_u16vec3(self) -> crate::U16Vec3 {
+    pub const fn as_u16vec3(self) -> crate::U16Vec3 {
         crate::U16Vec3::new(self.x as u16, self.y as u16, self.z as u16)
     }
 
@@ -619,7 +619,7 @@ impl I64Vec3 {
     #[cfg(feature = "i32")]
     #[inline]
     #[must_use]
-    pub fn as_ivec3(self) -> crate::IVec3 {
+    pub const fn as_ivec3(self) -> crate::IVec3 {
         crate::IVec3::new(self.x as i32, self.y as i32, self.z as i32)
     }
 
@@ -627,7 +627,7 @@ impl I64Vec3 {
     #[cfg(feature = "u32")]
     #[inline]
     #[must_use]
-    pub fn as_uvec3(self) -> crate::UVec3 {
+    pub const fn as_uvec3(self) -> crate::UVec3 {
         crate::UVec3::new(self.x as u32, self.y as u32, self.z as u32)
     }
 
@@ -635,7 +635,7 @@ impl I64Vec3 {
     #[cfg(feature = "u64")]
     #[inline]
     #[must_use]
-    pub fn as_u64vec3(self) -> crate::U64Vec3 {
+    pub const fn as_u64vec3(self) -> crate::U64Vec3 {
         crate::U64Vec3::new(self.x as u64, self.y as u64, self.z as u64)
     }
 
@@ -643,7 +643,7 @@ impl I64Vec3 {
     #[cfg(feature = "isize")]
     #[inline]
     #[must_use]
-    pub fn as_isizevec3(self) -> crate::ISizeVec3 {
+    pub const fn as_isizevec3(self) -> crate::ISizeVec3 {
         crate::ISizeVec3::new(self.x as isize, self.y as isize, self.z as isize)
     }
 
@@ -651,7 +651,7 @@ impl I64Vec3 {
     #[cfg(feature = "usize")]
     #[inline]
     #[must_use]
-    pub fn as_usizevec3(self) -> crate::USizeVec3 {
+    pub const fn as_usizevec3(self) -> crate::USizeVec3 {
         crate::USizeVec3::new(self.x as usize, self.y as usize, self.z as usize)
     }
 
