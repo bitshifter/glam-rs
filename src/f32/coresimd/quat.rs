@@ -324,6 +324,7 @@ impl Quat {
     /// # Panics
     ///
     /// Will panic if `from` or `to` are not normalized when `glam_assert` is enabled.
+    #[inline]
     #[must_use]
     #[cfg_attr(any(debug_assertions, feature = "glam-assert"), track_caller)]
     pub fn from_rotation_arc(from: Vec3, to: Vec3) -> Self {
@@ -382,6 +383,7 @@ impl Quat {
     /// # Panics
     ///
     /// Will panic if `from` or `to` are not normalized when `glam_assert` is enabled.
+    #[inline]
     #[must_use]
     #[cfg_attr(any(debug_assertions, feature = "glam-assert"), track_caller)]
     pub fn from_rotation_arc_2d(from: Vec2, to: Vec2) -> Self {
