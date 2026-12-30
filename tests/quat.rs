@@ -655,6 +655,22 @@ macro_rules! impl_quat_tests {
             assert!(!$quat::from_xyzw(0.0, 0.0, 0.0, $t::NAN).is_finite());
         });
 
+        glam_test!(test_rotation_arc_exact_opposites, {
+            // Rounding can put the dot product just outside the half-turn branch.
+            let eps = 2.0 * $t::EPSILON.sqrt();
+            for v in [$vec3::new(1.0, 5.0, 7.0), $vec3::new(1.0, 3.0, 3.0)] {
+                let v = v.normalize();
+                let q = $quat::from_rotation_arc(v, -v);
+                assert!((q * v + v).length() < eps);
+            }
+            for v in [$vec2::new(3.0, 60.0), $vec2::new(21.0, 24.0)] {
+                let v = v.normalize();
+                let q = $quat::from_rotation_arc_2d(v, -v);
+                let v = v.extend(0.0);
+                assert!((q * v + v).length() < eps);
+            }
+        });
+
         glam_test!(test_rotation_arc, {
             let eps = 2.0 * $t::EPSILON.sqrt();
 
@@ -959,6 +975,47 @@ mod quat {
         assert!(!Quat::NAN.is_near_identity());
     });
 
+    glam_test!(test_rotation_arc_exact_opposites_near_threshold, {
+        // Exact opposites whose dot product rounds above `-ONE_MINUS_EPS` (up to ~3.5 EPSILON
+        // above `-1.0`), found by fuzzing `v` and `-v`. Inputs are pre-normalization values.
+        let eps = 2.0 * f32::EPSILON.sqrt();
+        for (x, y, z) in [
+            (-31.0, -27.0, 7.0),
+            (-0.46101087, -0.92471457, 0.34794974),
+            (0.65026927, -0.7192713, -0.6388103),
+            (0.747905, -0.67022675, 0.29281604),
+        ] {
+            let v = Vec3::new(x, y, z).normalize();
+            let dot = v.dot(-v);
+            // Guard the normalize/dot rounding assumption: `dot` must land just above the old
+            // `-ONE_MINUS_EPS` threshold, otherwise this input wouldn't test the rounding gap.
+            assert!(
+                dot > -(1.0 - 2.0 * f32::EPSILON),
+                "expected dot above -ONE_MINUS_EPS, got {dot}"
+            );
+            let q = Quat::from_rotation_arc(v, -v);
+            assert!((q * v + v).length() < eps, "v = {v:?}, q = {q:?}");
+        }
+        for (x, y) in [
+            (0.8261975, 0.12875044),
+            (0.18113351, -0.8209293),
+            (0.53060806, -0.5410427),
+            (0.17894661, -0.29948604),
+        ] {
+            let v = Vec2::new(x, y).normalize();
+            let dot = v.dot(-v);
+            // Guard the normalize/dot rounding assumption: `dot` must land just above the old
+            // `-ONE_MINUS_EPSILON` threshold to exercise the rounding gap.
+            assert!(
+                dot > -(1.0 - 2.0 * f32::EPSILON),
+                "expected 2d dot above -ONE_MINUS_EPS, got {dot}"
+            );
+            let q = Quat::from_rotation_arc_2d(v, -v);
+            let v = v.extend(0.0);
+            assert!((q * v + v).length() < eps, "v = {v:?}, q = {q:?}");
+        }
+    });
+
     impl_quat_tests!(f32, quat, Mat3, Mat4, Quat, Vec2, Vec3, Vec4);
 }
 
@@ -992,6 +1049,49 @@ mod dquat {
         assert!(!(-threshold).is_near_identity());
         assert!((-inside).is_near_identity());
         assert!(!DQuat::NAN.is_near_identity());
+    });
+
+    glam_test!(test_rotation_arc_exact_opposites_near_threshold, {
+        // Exact opposites whose `dot` rounds above `-ONE_MINUS_EPSILON` (up to ~2.5 EPSILON
+        // above `-1.0`), found by fuzzing `v` and `-v`.
+        let eps = 2.0 * f64::EPSILON.sqrt();
+        for (x, y, z) in [
+            (0.6927733011661981, 0.38061804955829626, 0.635421745776986),
+            (
+                -0.8639656284385027,
+                -0.5110320823166342,
+                -0.4602451576010881,
+            ),
+            (-0.4178026845077011, -0.6349223640965861, 0.7885322958461771),
+        ] {
+            let v = DVec3::new(x, y, z).normalize();
+            let dot = v.dot(-v);
+            // Guard the normalize/dot rounding assumption: `dot` must land just above the old
+            // `-ONE_MINUS_EPS` threshold, otherwise this input wouldn't test the rounding gap.
+            assert!(
+                dot > -(1.0 - 2.0 * f64::EPSILON),
+                "expected dot above -ONE_MINUS_EPS, got {dot}"
+            );
+            let q = DQuat::from_rotation_arc(v, -v);
+            assert!((q * v + v).length() < eps, "v = {v:?}, q = {q:?}");
+        }
+        for (x, y) in [
+            (-0.06590891413127187, -0.032552976297592684),
+            (0.20042394399036634, -0.03732024006740886),
+            (0.8715381916655054, 0.9156755181457801),
+        ] {
+            let v = DVec2::new(x, y).normalize();
+            let dot = v.dot(-v);
+            // Guard the normalize/dot rounding assumption: `dot` must land just above the old
+            // `-ONE_MINUS_EPSILON` threshold to exercise the rounding gap.
+            assert!(
+                dot > -(1.0 - 2.0 * f64::EPSILON),
+                "expected 2d dot above -ONE_MINUS_EPSILON, got {dot}"
+            );
+            let q = DQuat::from_rotation_arc_2d(v, -v);
+            let v = v.extend(0.0);
+            assert!((q * v + v).length() < eps, "v = {v:?}, q = {q:?}");
+        }
     });
 
     impl_quat_tests!(f64, dquat, DMat3, DMat4, DQuat, DVec2, DVec3, DVec4);

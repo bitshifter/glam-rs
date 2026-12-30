@@ -323,11 +323,14 @@ impl DQuat {
         glam_assert!(to.is_normalized());
 
         const ONE_MINUS_EPS: f64 = 1.0 - 2.0 * f64::EPSILON;
+        // Wider threshold for the half-turn branch: for exact opposites, rounding of
+        // `normalize` and `dot` can put `dot` up to 3.5 EPSILON above `-1.0`.
+        const ANTIPARALLEL_DOT: f64 = -1.0 + 4.0 * f64::EPSILON;
         let dot = from.dot(to);
         if dot > ONE_MINUS_EPS {
             // 0° singularity: from ≈ to
             Self::IDENTITY
-        } else if dot < -ONE_MINUS_EPS {
+        } else if dot < ANTIPARALLEL_DOT {
             // 180° singularity: from ≈ -to
             use core::f64::consts::PI; // half a turn = 𝛕/2 = 180°
             Self::from_axis_angle(from.any_orthonormal_vector(), PI)
@@ -382,11 +385,13 @@ impl DQuat {
         glam_assert!(to.is_normalized());
 
         const ONE_MINUS_EPSILON: f64 = 1.0 - 2.0 * f64::EPSILON;
+        // Wider threshold for the half-turn branch, as above.
+        const ANTIPARALLEL_DOT: f64 = -1.0 + 4.0 * f64::EPSILON;
         let dot = from.dot(to);
         if dot > ONE_MINUS_EPSILON {
             // 0° singularity: from ≈ to
             Self::IDENTITY
-        } else if dot < -ONE_MINUS_EPSILON {
+        } else if dot < ANTIPARALLEL_DOT {
             // 180° singularity: from ≈ -to
             const COS_FRAC_PI_2: f64 = 0.0;
             const SIN_FRAC_PI_2: f64 = 1.0;
