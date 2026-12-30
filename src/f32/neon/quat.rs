@@ -336,6 +336,7 @@ impl Quat {
     /// # Panics
     ///
     /// Will panic if `from` or `to` are not normalized when `glam_assert` is enabled.
+    #[inline]
     #[must_use]
     #[cfg_attr(any(debug_assertions, feature = "glam-assert"), track_caller)]
     pub fn from_rotation_arc(from: Vec3, to: Vec3) -> Self {
@@ -343,11 +344,14 @@ impl Quat {
         glam_assert!(to.is_normalized());
 
         const ONE_MINUS_EPS: f32 = 1.0 - 2.0 * f32::EPSILON;
+        // Wider threshold for the half-turn branch: for exact opposites, rounding of
+        // `normalize` and `dot` can put `dot` up to 3.5 EPSILON above `-1.0`.
+        const ANTIPARALLEL_DOT: f32 = -1.0 + 4.0 * f32::EPSILON;
         let dot = from.dot(to);
         if dot > ONE_MINUS_EPS {
             // 0° singularity: from ≈ to
             Self::IDENTITY
-        } else if dot < -ONE_MINUS_EPS {
+        } else if dot < ANTIPARALLEL_DOT {
             // 180° singularity: from ≈ -to
             use core::f32::consts::PI; // half a turn = 𝛕/2 = 180°
             Self::from_axis_angle(from.any_orthonormal_vector(), PI)
@@ -394,6 +398,7 @@ impl Quat {
     /// # Panics
     ///
     /// Will panic if `from` or `to` are not normalized when `glam_assert` is enabled.
+    #[inline]
     #[must_use]
     #[cfg_attr(any(debug_assertions, feature = "glam-assert"), track_caller)]
     pub fn from_rotation_arc_2d(from: Vec2, to: Vec2) -> Self {
@@ -401,11 +406,13 @@ impl Quat {
         glam_assert!(to.is_normalized());
 
         const ONE_MINUS_EPSILON: f32 = 1.0 - 2.0 * f32::EPSILON;
+        // Wider threshold for the half-turn branch, as above.
+        const ANTIPARALLEL_DOT: f32 = -1.0 + 4.0 * f32::EPSILON;
         let dot = from.dot(to);
         if dot > ONE_MINUS_EPSILON {
             // 0° singularity: from ≈ to
             Self::IDENTITY
-        } else if dot < -ONE_MINUS_EPSILON {
+        } else if dot < ANTIPARALLEL_DOT {
             // 180° singularity: from ≈ -to
             const COS_FRAC_PI_2: f32 = 0.0;
             const SIN_FRAC_PI_2: f32 = 1.0;
