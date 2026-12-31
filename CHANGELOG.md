@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.34.5](https://github.com/bitshifter/glam-rs/compare/0.34.4...0.34.5) - 2026-12-31
+
+### Fixed
+
+- *(quat)* widen antiparallel dot threshold to catch exact opposites ([#934](https://github.com/bitshifter/glam-rs/pull/934))
+
 ## [0.34.4](https://github.com/bitshifter/glam-rs/compare/0.34.3...0.34.4) - 2026-12-19
 
 ### Fixed
