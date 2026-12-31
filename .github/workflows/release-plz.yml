@@ -46,8 +46,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
           submodules: true # tools/codegen is a workspace member submodule
-      - run: rustup update --no-self-update nightly
-      - run: rustup default nightly
+      # Pin nightly before rustdoc JSON v62 (rust-lang/rust#167529, merged 2026-12-29),
+      # which cargo-semver-checks 0.52 cannot parse. Unpin once cargo-semver-checks
+      # supports rustdoc v62.
+      - run: rustup toolchain install nightly-2026-12-24
+      - run: rustup default nightly-2026-12-24
       - uses: release-plz/action@v0.5
         with:
           command: release-pr
